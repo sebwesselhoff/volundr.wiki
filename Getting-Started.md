@@ -2,38 +2,35 @@
 
 ## Prerequisites
 
+- **Docker Desktop** — for the dashboard container
 - **Claude Code CLI** — [install from Anthropic](https://docs.anthropic.com/en/docs/claude-code)
-- **Docker Desktop** — for the dashboard
-- **Node.js 20+** — for builds and hooks
-- **Git 2.30+** — for worktree support
 
-## Installation
+## Quick Start
 
 ```bash
 git clone https://github.com/sebwesselhoff/volundr.git
 cd volundr
-```
 
-## Start the Dashboard
-
-### Windows
-```bash
+# Windows
 start.bat
-```
 
-### macOS / Linux
-```bash
+# macOS / Linux
 ./start.sh
 ```
 
-This does three things:
-1. Sets up `~/.volundr` (VLDR_HOME) if it doesn't exist
-2. Starts the Docker container (dashboard + API)
-3. Opens Claude Code in the volundr directory
+The launcher handles everything automatically:
+1. Starts Docker Desktop if not running
+2. Initializes `~/.volundr/` (VLDR_HOME) on first run
+3. Pulls and starts the dashboard container
+4. Waits for the API health check
+5. Opens The Forge in your browser
+6. Launches Claude Code with "Wake up!"
 
 The dashboard runs at:
 - **Web UI:** http://localhost:3000
 - **API:** http://localhost:3141
+
+> To start Claude manually instead: `claude` from the volundr directory, then type "Wake up!". Add `--dangerously-skip-permissions` for fully autonomous operation.
 
 ## Your First Project
 
