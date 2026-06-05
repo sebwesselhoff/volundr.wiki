@@ -6,6 +6,7 @@ Packs are bundles of agent configurations — persona seeds, prompt templates, a
 
 | Pack | Description | Personas | Always Loaded |
 |------|-------------|----------|---------------|
+| `azure` | Azure deployment, infra, AI, diagnostics | (no personas) | No |
 | `core` | Developer, architect, reviewer | Baldr, Týr, Hermóðr, Saga | Yes |
 | `frontend` | Design, accessibility, SEO | Iðunn, Höðr, Freyja | No |
 | `infrastructure` | DevOps, cloud, migrations | Brokkr, Skaði, Rán | No |
@@ -15,6 +16,10 @@ Packs are bundles of agent configurations — persona seeds, prompt templates, a
 | `languages` | Python, .NET, mobile, AI/ML | Sigyn, Eitri, Sleipnir, Huginn | No |
 | `roundtable` | Blueprint debate voices | (no personas) | No |
 | `quality` | Guardian, fixer | (no personas) | Yes |
+
+## Validated Pack Index
+
+A validated index — `framework/packs/index.json` (validated against `framework/packs/index.schema.json`) — tracks every pack and skill with provenance. `garden-lint` (`scripts/garden-lint.mjs`, run in CI) gates index drift and prompt size caps, so the index stays in sync with what ships and prompts cannot silently grow past their limits.
 
 ## Pack Structure
 
@@ -90,6 +95,8 @@ Or via the Volundr CLI skill:
 ```
 /vldr-pack install infrastructure
 ```
+
+`/vldr-pack` also lists and inspects packs (not just install). On install it reloads skills, so newly added skills work immediately without restarting the session.
 
 When a pack is installed:
 1. Persona seeds are created in the DB with `source: 'pack'`

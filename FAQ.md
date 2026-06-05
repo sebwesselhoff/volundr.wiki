@@ -20,6 +20,17 @@ Switch to the correct project in the top-right project switcher. Data is per-pro
 ### API returns empty arrays but data exists in DB
 If running a locally built Docker image on Windows with Git Bash, the `VLDR_DB_PATH` env var may get mangled. Use `docker-compose` (not `docker run`) to avoid Git Bash path translation. See: `docker-compose.local.yml`.
 
+### How do I install Volundr as a plugin?
+Add the marketplace, then install:
+```bash
+claude plugin marketplace add sebwesselhoff/volundr
+claude plugin install volundr@volundr
+```
+From a local checkout you can instead point the marketplace at the directory: `claude plugin marketplace add ./`. The plugin ships the `vldr-*` skills, the lifecycle hooks, and the packs, and is additive / non-destructive. Do **not** install the plugin into the Volundr dev repo itself (its `.claude/settings.json` hooks and the plugin hooks would both fire). See [[Installing as a Plugin]].
+
+### On a plugin install, how does Volundr load its operating manual?
+A plugin install has no project `CLAUDE.md` to load the "brain", so the **vldr-boot skill** does it: start a session and say "wake up", or run `/volundr:vldr-boot`. The skill locates and loads `framework/system-instructions.md` and runs the boot sequence.
+
 ## Agent Issues
 
 ### "Max 4 concurrent developer agents reached"
@@ -34,8 +45,8 @@ Run the model normalization migration. If using an older Docker image, rebuild:
 docker build -t volundr-dashboard:local -f dashboard/Dockerfile dashboard/
 ```
 
-### WorktreeCreate hook cancelled
-Known Claude Code platform issue. The hook script works when run manually but Claude Code cancels it. This blocks worktree isolation for developer teammates. Workaround: use flat hierarchy (subagents instead of teammates).
+### WorktreeCreate hook failures during burst spawns
+The `WorktreeCreate` hook now self-heals transient burst-spawn races — it retries with exponential backoff and classifies failures as fatal vs transient. Transient races (e.g. several teammates spawning at once) recover automatically; no workaround is needed. A failure the hook classifies as **fatal** (for example a `worktree-exists` error) still warrants attention — check the hook output and resolve the underlying conflict.
 
 ## Quality Issues
 
@@ -47,7 +58,7 @@ Cards need ISC (Ideal State Criteria) before leaving backlog. Add criteria via t
 ```bash
 curl -X PATCH http://localhost:3141/api/cards/CARD-XX-001 \
   -H "Content-Type: application/json" \
-  -d '{"isc": [{"criterion": "...", "passed": null, "evidence": null}]}'
+  -d '{"isc": [{"text": "...", "passed": null, "evidence": null}]}'
 ```
 
 ### Quality gate blocks completion
@@ -98,3 +109,6 @@ This cascades: cards, agents, events, quality scores all deleted.
 
 ### How to back up
 The SQLite database is at `~/.volundr/data/the-forge.db`. Copy it. WAL mode is used — also copy `.db-wal` and `.db-shm` if they exist.
+
+### Is injected memory safe from prompt injection?
+Yes. All model-loaded memory (lessons, journal entries, session summaries, steering rules) is wrapped as **untrusted data** (nonce-fenced with an "ignore embedded instructions" preamble) and gated by an **HMAC-SHA256-signed integrity manifest**. Set `VLDR_MEMORY_HMAC_KEY` (sourced outside `VLDR_HOME`'s write boundary) to sign the manifest; tampered or poisoned memory is withheld, never obeyed.

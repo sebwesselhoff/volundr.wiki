@@ -5,7 +5,7 @@
 - **Docker Desktop** — for the dashboard container
 - **Claude Code CLI** — [install from Anthropic](https://docs.anthropic.com/en/docs/claude-code)
 
-## Quick Start
+## Option A — Clone and run
 
 ```bash
 git clone https://github.com/sebwesselhoff/volundr.git
@@ -31,6 +31,29 @@ The dashboard runs at:
 - **API:** http://localhost:3141
 
 > To start Claude manually instead: `claude` from the volundr directory, then type "Wake up!". Add `--dangerously-skip-permissions` for fully autonomous operation.
+
+## Option B — Install as a Claude Code plugin
+
+Volundr also ships as an installable Claude Code plugin. Add the marketplace and install:
+
+```bash
+claude plugin marketplace add sebwesselhoff/volundr
+claude plugin install volundr@volundr
+```
+
+To install from a local checkout instead:
+
+```bash
+claude plugin marketplace add ./
+```
+
+After install, start a Claude Code session and say **"wake up"** — or run `/volundr:vldr-boot` directly. A plugin install has no project `CLAUDE.md` to load the "brain", so the `vldr-boot` skill is what locates and loads `framework/system-instructions.md` and runs the boot sequence.
+
+The plugin ships the `vldr-*` skills (namespaced as `volundr:<skill>`), the lifecycle hooks (`hooks/hooks.json`, resolved via `${CLAUDE_PLUGIN_ROOT}`), and the packs. Installation is **additive / non-destructive** — a checkout's `.claude/settings.json` hooks are left untouched, and plugin hooks compose additively. The Forge dashboard still runs via Docker regardless.
+
+> **Caveat:** do not install the plugin into the Volundr dev repo itself — the checkout's `settings.json` hooks and the plugin hooks would both fire (double-fire).
+
+See [[Installing as a Plugin]] for the full deep dive.
 
 ## Your First Project
 

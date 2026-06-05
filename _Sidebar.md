@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting Started]]
+- [[Installing as a Plugin]]
 - [[How It Works]]
 - [[The Dashboard]]
 - [[Personas]]

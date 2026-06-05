@@ -13,6 +13,8 @@ Volundr is an AI engineering lead that runs inside Claude Code. You describe wha
 - **Quality Scoring** — every card gets a blind review by an independent reviewer agent
 - **Persona System** — agents have identities that learn and improve over time
 - **Live Dashboard** — real-time visibility into agents, cards, quality, and costs
+- **Installable Plugin** — add Volundr to any Claude Code session via the plugin marketplace
+- **Safe Autonomy** — circuit breakers, risk-gating, graceful degradation, and signed-memory injection defense for unattended runs
 
 ## Quick Links
 
@@ -21,6 +23,7 @@ Volundr is an AI engineering lead that runs inside Claude Code. You describe wha
 - [[The Dashboard]] — what each page shows
 - [[Personas]] — the 21 built-in Viking specialists
 - [[Quality System]] — how scoring and reviews work
+- [[Installing as a Plugin]] — add Volundr to any project as a Claude Code plugin
 
 ## Tech Stack
 

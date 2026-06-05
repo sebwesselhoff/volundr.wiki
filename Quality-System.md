@@ -27,7 +27,7 @@ Every card gets scored. Every score is tracked. Low scores generate steering rul
 Every card gets two scores:
 
 1. **Self-score** (tag: `self`) — the building agent scores its own work. Tends optimistic.
-2. **Reviewer score** (tag: `reviewer`) — a blind reviewer agent scores independently. This is the **official** score.
+2. **Reviewer score** (tag: `reviewer`) — a blind reviewer agent scores independently. This is the **official** score and **replaces the self-score** for gating purposes.
 
 The blind reviewer:
 - Is a separate Haiku agent (~$0.01 per review)
@@ -35,7 +35,9 @@ The blind reviewer:
 - Never sees the self-score
 - Scores each ISC criterion as pass/fail with evidence
 - Provides the 4-dimension score
-- The quality gate checks the reviewer's score
+- The quality gate checks the reviewer's score (gate >= 5.0)
+
+The blind review is often paired with an **adversarial refute-pass** — a second pass that actively tries to disprove the reviewer's pass verdicts before the score is accepted as official.
 
 **Calibration guide for the reviewer:**
 - Meeting the spec is a 7, not a 10
@@ -50,6 +52,16 @@ The compliance page shows review type badges:
 - **H** (green) — Human review (manual scoring)
 
 When both exist, the reviewer score is primary (shown prominently), self-score is dimmed below it for calibration comparison.
+
+## Pre-Review Gates
+
+Before a card reaches the blind reviewer, it must clear deterministic gates:
+
+1. **Anti-stub / no-mock gate** — a deterministic check that runs before review, rejecting stubbed-out implementations and mock placeholders left where real logic belongs.
+2. **vldr-verify evidence-before-completion gate** — before any "done / works / passes / is fixed / is complete" claim, the [[vldr-verify|Skills]] gate runs a **fresh** verification command, captures its **output + exit code**, and emits a **citable evidence block**. No completion claim is accepted without it.
+3. **Tiered quality gate** — a statistically-confident, tiered quality gate calibrated against a fixture corpus (`framework/quality/calibration`), so the gate's pass/fail thresholds are grounded in known-good and known-bad reference cards rather than ad-hoc judgment.
+
+> ISC criteria use the `text` field — each criterion is a present-tense binary assertion. A card cannot leave backlog without ISC, and cannot reach done with unverified ISC.
 
 ## Build Gate
 

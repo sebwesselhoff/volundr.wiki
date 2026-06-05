@@ -91,6 +91,19 @@ When you say "stop" or "goodnight":
 6. Creates checkpoint + git tag
 7. Goes offline on the dashboard
 
+## Autonomous Operation & Safety
+
+The implementation loop consults a set of pure-node decision modules so it can run unattended without going off the rails:
+
+- **Circuit breaker + loop completion** — the loop-controller trips when it sees `K` identical failure signatures and escalates, and it enforces iteration and cost guards. It emits an explicit loop-completion signal that is distinct from a single card's ISC pass, so the run knows when the whole backlog is done rather than just one card.
+- **Risk gating + destructive-command safety-net** — destructive, deploy, delete, and secrets actions require human approval, backed by a Bash destructive-command safety-net and audit receipts.
+- **Graceful degradation** — a card that exhausts its retries becomes `partial` rather than failed; its dependents proceed from whatever artifacts it produced, so one failure never stalls the round.
+- **Runtime budget downgrade** — token-budget pressure drives an automatic model-tier downgrade with fallback chains, keeping the run within budget. (See also [[Economy Mode]].)
+- **Scenario-aware routing** — the scenario-router adjusts the model tier by request shape (background, extended-thinking, long-context work).
+- **Dynamic teammate reassignment** — the swarm-controller reassigns idle teammates mid-round, injects new cards, and triggers a replan when a blocker appears.
+- **Boot-time reconciliation** — at boot, boot-reconcile surfaces committed-but-un-journaled work so nothing silently falls out of the project state.
+- **Untrusted-memory injection defense** — all model-loaded memory (lessons, journal, session summaries, steering rules) is wrapped as untrusted data and gated by an HMAC-SHA256-signed integrity manifest; tampered or poisoned memory is withheld, never obeyed.
+
 ## Review Gate Levels
 
 You choose how much oversight you want:

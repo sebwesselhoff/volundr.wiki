@@ -17,6 +17,16 @@ Used in two-level hierarchy (>5 cards). Full CLI access, can claim tasks, commun
 | **Guardian** | Full codebase architecture audit at milestones | Read, Glob, Grep (read-only) |
 | **Researcher** | External API research, documentation analysis | Bash, Read, WebSearch, WebFetch |
 
+### Registry Specialist Roles (conditionally spawned)
+
+These roles live in the agent registry and are spawned only when the work calls for them:
+
+| Type | What they do | Tools |
+|------|-------------|-------|
+| **debugger** | Root-cause investigation of failures, error triage | Bash, Read, Glob, Grep |
+| **performance-engineer** | Profiling, hotspot analysis, optimization | Bash, Read, Glob, Grep |
+| **security-auditor** | Security review, vulnerability assessment | Bash, Read, Glob, Grep |
+
 ## Subagent Types
 
 Used in flat hierarchy (≤5 cards) or for focused tasks. Run within parent's session, return a result.
@@ -38,6 +48,18 @@ Used in flat hierarchy (≤5 cards) or for focused tasks. Run within parent's se
 | **Round Table Voice** | Blueprint stress-test debater (5 voices with different perspectives) |
 | **Chaos Engine Voice** | Creative breakthrough debater (6 voices, more aggressive) |
 
+## Native Dispatch
+
+The agent registry (`framework/agents/registry.data.mjs`) is the single source of truth for agent roles. It **generates** the native Claude Code agent definitions at `.claude/agents/*.md` via `generate-agents.mjs`. CI runs `generate-agents.mjs --check` as a drift gate, so a hand-edit to a generated `.md` that diverges from the registry fails the build.
+
+Dispatch a native agent directly with:
+
+```
+claude --agent <name>
+```
+
+Read-only roles — **architect**, **guardian**, **reviewer** — carry `permissionMode: plan` and omit `Write`/`Edit` from their tools. The **tools allowlist is the real read-only guardrail**: plan mode does **not** block read-only Bash, so removing `Write`/`Edit` (rather than relying on plan mode alone) is what keeps these roles from mutating the repo.
+
 ## Hierarchy Assessment
 
 Volundr automatically decides which hierarchy to use:
@@ -48,6 +70,8 @@ Volundr automatically decides which hierarchy to use:
 ## Worktree Isolation
 
 Developer teammates work in isolated git worktrees — their own copy of the codebase. This prevents parallel agents from overwriting each other's files. After completion, branches are merged back to main in dependency order.
+
+Burst-spawn worktree races (multiple teammates created at once contending for worktree setup) now **self-heal** via retry with exponential backoff — they are no longer a blocking issue.
 
 ## Parallelism Limits
 
